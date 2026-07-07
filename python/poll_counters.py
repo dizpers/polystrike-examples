@@ -13,8 +13,19 @@ ACCOUNTS = ("elon", "cruz")
 
 
 def fetch(account: str) -> list[dict]:
-    with urllib.request.urlopen(f"{BASE}/meta/{account}", timeout=10) as resp:
+    # An explicit User-Agent is required — the default Python-urllib UA
+    # is rejected by the CDN with a 403.
+    req = urllib.request.Request(
+        f"{BASE}/meta/{account}",
+        headers={"User-Agent": "polystrike-examples/1.0"},
+    )
+    with urllib.request.urlopen(req, timeout=10) as resp:
         return json.load(resp)["data"]
+
+
+def fmt(value: int | None) -> str:
+    # Counters and deltas are null while an event is warming up.
+    return f"{value:+d}" if value is not None else "n/a"
 
 
 def show(account: str) -> None:
@@ -24,8 +35,8 @@ def show(account: str) -> None:
             f"  real: {event['real_counter']}"
             f"  oracle: {event['polymarket_xtracker_counter']}"
             f"  ui: {event['polymarket_ui_counter']}"
-            f"  settlement_delta: {event['settlement_delta']:+d}"
-            f"  display_delta: {event['display_delta']:+d}"
+            f"  settlement_delta: {fmt(event['settlement_delta'])}"
+            f"  display_delta: {fmt(event['display_delta'])}"
         )
 
 
