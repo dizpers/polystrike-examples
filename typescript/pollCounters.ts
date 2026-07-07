@@ -10,9 +10,9 @@ interface EventData {
   real_counter: number;
   polymarket_xtracker_counter: number;
   polymarket_ui_counter: number;
-  settlement_delta: number;
-  display_delta: number;
-  internal_delta: number;
+  settlement_delta: number | null;
+  display_delta: number | null;
+  internal_delta: number | null;
 }
 
 async function fetchMeta(account: string): Promise<EventData[]> {
@@ -24,15 +24,25 @@ async function fetchMeta(account: string): Promise<EventData[]> {
   return data;
 }
 
-for (const account of ACCOUNTS) {
-  for (const event of await fetchMeta(account)) {
-    console.log(`[${account}] ${event.event_title}`);
-    console.log(
-      `  real: ${event.real_counter}` +
-        `  oracle: ${event.polymarket_xtracker_counter}` +
-        `  ui: ${event.polymarket_ui_counter}` +
-        `  settlement_delta: ${event.settlement_delta}` +
-        `  display_delta: ${event.display_delta}`,
-    );
+// Deltas are null while an event warms up.
+const fmt = (v: number | null) => (v === null ? "n/a" : `${v >= 0 ? "+" : ""}${v}`);
+
+async function main() {
+  for (const account of ACCOUNTS) {
+    for (const event of await fetchMeta(account)) {
+      console.log(`[${account}] ${event.event_title}`);
+      console.log(
+        `  real: ${event.real_counter}` +
+          `  oracle: ${event.polymarket_xtracker_counter}` +
+          `  ui: ${event.polymarket_ui_counter}` +
+          `  settlement_delta: ${fmt(event.settlement_delta)}` +
+          `  display_delta: ${fmt(event.display_delta)}`,
+      );
+    }
   }
 }
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
