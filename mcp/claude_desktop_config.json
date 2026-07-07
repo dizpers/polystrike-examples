@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "polystrike": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "mcp-remote",
+        "https://polystrike.xyz/mcp/sse",
+        "--header",
+        "x-api-key:${POLYSTRIKE_API_KEY}"
+      ],
+      "env": {
+        "POLYSTRIKE_API_KEY": "your_api_key_here"
+      }
+    }
+  }
+}
