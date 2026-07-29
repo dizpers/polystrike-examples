@@ -1,0 +1,18 @@
+{
+  "name": "polystrike-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MCP server for the Polystrike Polymarket tweet-count API",
+  "type": "module",
+  "main": "mcp-server/server.js",
+  "scripts": {
+    "start": "node mcp-server/server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.0",
+    "zod": "^3.24.0"
+  }
+}

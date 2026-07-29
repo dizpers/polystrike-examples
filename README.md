@@ -36,6 +36,19 @@ curl https://polystrike.xyz/api/v1/meta/elon
 | [`python/poll_counters.py`](python/poll_counters.py) | Poll both accounts, print counters + deltas (stdlib only) |
 | [`typescript/pollCounters.ts`](typescript/pollCounters.ts) | Same in TypeScript / Node 18+ |
 | [`mcp/claude_desktop_config.json`](mcp/claude_desktop_config.json) | Connect Claude Desktop to the hosted MCP server |
+| [`mcp-server/server.js`](mcp-server/server.js) | Local MCP server over the public REST API (Node 20+) |
+
+## Local MCP server
+
+[`mcp-server/server.js`](mcp-server/server.js) is a stdio MCP server that wraps the
+public REST API — the same tools as the hosted server, runnable locally:
+
+```bash
+npm install && node mcp-server/server.js
+```
+
+Free-tier tools need no key. Set `POLYSTRIKE_API_KEY` to unlock the PRO tools
+(trading signals, portfolio analysis).
 
 ## Endpoints used
 
