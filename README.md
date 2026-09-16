@@ -47,8 +47,10 @@ public REST API — the same tools as the hosted server, runnable locally:
 npm install && node mcp-server/server.js
 ```
 
-Free-tier tools need no key. Set `POLYSTRIKE_API_KEY` to unlock the PRO tools
-(trading signals, portfolio analysis).
+Free-tier tools need no key; free counters are delayed 30 minutes (every response says so in
+`freshness_delay_sec`). Set `POLYSTRIKE_API_KEY` to a Data key ($29/month, USDC on Polygon or
+Base, see https://polystrike.xyz/#pricing) for live counters, the WebSocket feed, full post
+archive, counter and price history, and bulk parquet.
 
 ## Endpoints used
 
