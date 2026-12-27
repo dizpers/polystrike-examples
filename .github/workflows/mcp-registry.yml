@@ -1,0 +1,40 @@
+name: Publish hosted MCP metadata
+on:
+  push:
+    branches: [main]
+    paths: [server.json]
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  publish:
+    if: github.repository == 'dizpers/polystrike-examples' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish the reviewed remote manifest with GitHub OIDC
+        env:
+          REVISION: ${{ github.sha }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.parse
+          def request(url, data=None, token=None):
+              req = urllib.request.Request(url)
+              if token:
+                  req.add_header("Authorization", "Bearer " + token)
+              if data is not None:
+                  req.add_header("Content-Type", "application/json")
+                  req.data = json.dumps(data).encode()
+              with urllib.request.urlopen(req, timeout=30) as res:
+                  return json.load(res)
+          host = "https://registry.modelcontextprotocol.io"
+          manifest = request("https://raw.githubusercontent.com/dizpers/polystrike-examples/" +
+                             os.environ["REVISION"] + "/server.json")
+          assert manifest["name"] == "io.github.dizpers/polystrike"
+          assert {r["url"] for r in manifest["remotes"]} == {"https://polystrike.xyz/mcp","https://polystrike.xyz/mcp/sse"}
+          url = os.environ["ACTIONS_ID_TOKEN_REQUEST_URL"] + "&" + urllib.parse.urlencode({"audience": host})
+          oidc = request(url, token=os.environ["ACTIONS_ID_TOKEN_REQUEST_TOKEN"])
+          auth = request(host + "/v0.1/auth/github-oidc", {"oidc_token": oidc["value"]})
+          request(host + "/v0.1/publish", manifest, auth["registry_token"])
+          print("Published", manifest["name"], manifest["version"])
+          PY
