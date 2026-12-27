@@ -1,15 +1,20 @@
-# Polymarket Tweet Count API — Examples
+# Polystrike MCP and post-count API
 
-Code examples for the [Polystrike](https://polystrike.xyz/tweet-count-api) API: live
-tweet counters for Polymarket's Elon Musk and Ted Cruz tweet-count markets.
+Read live counters, posts and bucket prices for Elon Musk, Ted Cruz and Donald Trump on Polymarket.
+**Live data requires a paid Data key or an active three-day trial key.** There is no permanent free plan.
+Check [current pricing and availability](https://polystrike.xyz/pricing.json).
+The hosted MCP endpoint is https://polystrike.xyz/mcp. Only health and experimental crypto metadata
+are keyless MCP tools. REST also offers authorized x402 payments on eligible routes.
+Neither the examples nor MCP sign payments.
 
-The free tier needs no key (100 requests/hour). One call gets you three counters per
-active market — Polystrike's independent 60-second count, the official XTracker
-settlement count, and the count shown on Polymarket's UI — plus the deltas between them:
+Use your secret manager to supply `POLYSTRIKE_API_KEY` at runtime. Never paste the key into a config file.
+Check public connectivity without a key.
 
 ```bash
-curl https://polystrike.xyz/api/v1/meta/elon
+curl -fsS https://polystrike.xyz/api/v1/health
 ```
+
+Example response from an authenticated request to `GET /api/v1/meta/elon`.
 
 ```json
 {
@@ -47,27 +52,12 @@ public REST API — the same tools as the hosted server, runnable locally:
 npm install && node mcp-server/server.js
 ```
 
-Free-tier tools need no key; free counters are delayed 30 minutes (every response says so in
-`freshness_delay_sec`). Set `POLYSTRIKE_API_KEY` to a Data key ($29/month, USDC on Polygon or
-Base, see https://polystrike.xyz/#pricing) for live counters, the WebSocket feed, full post
-archive, counter and price history, and bulk parquet.
+Use `get_market_metadata`, `get_recent_tweets` and `get_predictions` with a Data or trial key.
+The historical name `get_predictions` returns counters and bucket prices. Forecasts, trading signals and
+portfolio tools have been retired. Use `check_health` or `get_crypto_metadata` without a key.
+The [public archive](https://polystrike.xyz/api/v1/bulk/manifest) lists historical files.
 
-## Endpoints used
+[API docs](https://polystrike.xyz/docs/) · [OpenAPI](https://polystrike.xyz/openapi-public.json) ·
+[MCP setup](https://polystrike.xyz/docs/guides/mcp-setup/)
 
-- `GET /api/v1/meta/elon` — Elon Musk markets (free)
-- `GET /api/v1/meta/cruz` — Ted Cruz markets (free)
-- `GET /api/v1/meta/{account}/tweets` — recent tweet stream (free: last 15)
-
-Full reference: [API docs](https://polystrike.xyz/docs/) ·
-[OpenAPI spec](https://polystrike.xyz/openapi.json) ·
-[MCP setup guide](https://polystrike.xyz/docs/guides/mcp-setup/)
-
-## Notes on the data
-
-- The **XTracker oracle** is the settlement authority — Polymarket pays out on its
-  number. Polystrike measures it faster (60s vs ~5min) but does not replace it.
-- **Deleted tweets** stay in Polystrike's count if captured before deletion; a
-  `settlement_delta` driven by a deletion is not a real edge.
-- These are measurement tools, not a promise of profit.
-
-MIT licensed.
+The MIT licence covers the example code. See [data terms](https://polystrike.xyz/terms) for the API.

@@ -8,10 +8,7 @@
         "https://polystrike.xyz/mcp",
         "--header",
         "x-api-key:${POLYSTRIKE_API_KEY}"
-      ],
-      "env": {
-        "POLYSTRIKE_API_KEY": "your_api_key_here"
-      }
+      ]
     }
   }
 }

@@ -1,9 +1,10 @@
-"""Poll Polystrike's free Polymarket tweet-count endpoints. Stdlib only.
+"""Poll Polystrike's authenticated Polymarket tweet-count endpoints. Stdlib only.
 
 Usage: python poll_counters.py [--watch]
 """
 
 import json
+import os
 import sys
 import time
 import urllib.request
@@ -13,12 +14,16 @@ ACCOUNTS = ("elon", "cruz")
 
 
 def fetch(account: str) -> list[dict]:
+    key = os.environ.get("POLYSTRIKE_API_KEY")
+    if not key:
+        raise SystemExit("Set POLYSTRIKE_API_KEY to a Data or trial key.")
     # An explicit User-Agent is required — the default Python-urllib UA
     # is rejected by the CDN with a 403.
     req = urllib.request.Request(
         f"{BASE}/meta/{account}",
         headers={"User-Agent": "polystrike-examples/1.0"},
     )
+    req.add_unredirected_header("X-API-Key", key)
     with urllib.request.urlopen(req, timeout=10) as resp:
         return json.load(resp)["data"]
 
@@ -47,4 +52,4 @@ if __name__ == "__main__":
             show(account)
         if not watch:
             break
-        time.sleep(60)  # free tier: 100 requests/hour — stay well under it
+        time.sleep(60)

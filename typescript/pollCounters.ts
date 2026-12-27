@@ -1,4 +1,4 @@
-// Poll Polystrike's free Polymarket tweet-count endpoints. Node 18+ (built-in fetch).
+// Poll Polystrike's authenticated Polymarket tweet-count endpoints. Node 18+ (built-in fetch).
 // Run: npx tsx pollCounters.ts
 
 const BASE = "https://polystrike.xyz/api/v1";
@@ -16,7 +16,10 @@ interface EventData {
 }
 
 async function fetchMeta(account: string): Promise<EventData[]> {
+  const key = process.env.POLYSTRIKE_API_KEY;
+  if (!key) throw new Error("Set POLYSTRIKE_API_KEY to a Data or trial key.");
   const res = await fetch(`${BASE}/meta/${account}`, {
+    headers: { "X-API-Key": key }, redirect: "error",
     signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) throw new Error(`${account}: HTTP ${res.status}`);
